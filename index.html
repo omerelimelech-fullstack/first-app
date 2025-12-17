@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern ToDo List</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .todo-container {
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            background-color: #1e1e1e;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-control,
+        .form-control:focus {
+            background-color: #2d2d2d;
+            border-color: #404040;
+            color: #fff;
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(66, 70, 73, 0.5);
+        }
+
+        .list-group-item {
+            background-color: #262626;
+            border-color: #333;
+            color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            border-radius: 8px !important;
+            transition: all 0.2s ease;
+        }
+
+        .list-group-item:hover {
+            transform: translateY(-2px);
+            background-color: #2d2d2d;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .task-text {
+            flex-grow: 1;
+            margin-left: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .completed .task-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .btn-delete {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .list-group-item:hover .btn-delete {
+            opacity: 1;
+        }
+
+        .custom-checkbox {
+            cursor: pointer;
+        }
+
+        h1 {
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            background: linear-gradient(45deg, #0d6efd, #0dcaf0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="todo-container mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1><i class="bi bi-check2-square me-2"></i>My Tasks</h1>
+                <small id="savedIndicator" class="text-success fw-bold" style="opacity: 0; transition: opacity 0.5s;">
+                    <i class="bi bi-check-circle-fill"></i> Saved
+                </small>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <div class="progress" role="progressbar" aria-label="Task Progress" aria-valuenow="0" aria-valuemin="0"
+                    aria-valuemax="100" style="height: 10px; background-color: #2d2d2d;">
+                    <div class="progress-bar bg-primary" id="progressBar"
+                        style="width: 0%; transition: width 0.5s ease;"></div>
+                </div>
+                <div id="congratsMessage" class="text-center mt-2 text-success fw-bold"
+                    style="opacity: 0; transition: opacity 0.5s; height: 0; overflow: hidden;">
+                    🎉 All tasks completed! Great job! 🎉
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="row g-2 mb-4">
+                <div class="col-md-7">
+                    <div class="btn-group w-100" role="group" aria-label="Status Filter">
+                        <input type="radio" class="btn-check" name="statusFilter" id="filterAll" value="all" checked>
+                        <label class="btn btn-outline-secondary" for="filterAll">All</label>
+                        <input type="radio" class="btn-check" name="statusFilter" id="filterActive" value="active">
+                        <label class="btn btn-outline-secondary" for="filterActive">Active</label>
+                        <input type="radio" class="btn-check" name="statusFilter" id="filterCompleted"
+                            value="completed">
+                        <label class="btn btn-outline-secondary" for="filterCompleted">Completed</label>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <select class="form-select" id="filterCategory">
+                        <option value="all" selected>All Categories</option>
+                        <option value="Work">Work</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Groceries">Groceries</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group mb-4">
+                <input type="text" id="taskInput" class="form-control form-control-lg" placeholder="Add a new task..."
+                    aria-label="Add a new task">
+                <select class="form-select" id="categorySelect" style="max-width: 130px;">
+                    <option value="Personal">Personal</option>
+                    <option value="Work">Work</option>
+                    <option value="Groceries">Groceries</option>
+                </select>
+                <button class="btn btn-primary" type="button" id="addTaskBtn"><i class="bi bi-plus-lg"></i> Add</button>
+            </div>
+
+            <ul class="list-group list-group-flush" id="taskList">
+                <!-- Tasks will be added here -->
+            </ul>
+
+            <div class="mt-3 text-center text-secondary small" id="emptyState">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                No tasks yet. Add one above!
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const taskInput = document.getElementById('taskInput');
+            const categorySelect = document.getElementById('categorySelect');
+            const addTaskBtn = document.getElementById('addTaskBtn');
+            const taskList = document.getElementById('taskList');
+            const emptyState = document.getElementById('emptyState');
+            const filterCategory = document.getElementById('filterCategory');
+            const statusFilters = document.querySelectorAll('input[name="statusFilter"]');
+            const progressBar = document.getElementById('progressBar');
+            const congratsMessage = document.getElementById('congratsMessage');
+
+            // Load tasks from LocalStorage
+            let tasks = JSON.parse(localStorage.getItem('vibeTasks')) || [];
+            let currentStatusFilter = 'all';
+            let currentCategoryFilter = 'all';
+
+            function saveTasks() {
+                localStorage.setItem('vibeTasks', JSON.stringify(tasks));
+                renderTasks();
+                updateProgress();
+                showSavedIndicator();
+            }
+
+            function updateProgress() {
+                const totalTasks = tasks.length;
+                const completedTasks = tasks.filter(t => t.completed).length;
+                const percent = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+
+                progressBar.style.width = `${percent}%`;
+                progressBar.setAttribute('aria-valuenow', percent);
+
+                if (percent === 100 && totalTasks > 0) {
+                    congratsMessage.style.height = 'auto';
+                    congratsMessage.style.opacity = '1';
+                    progressBar.className = 'progress-bar bg-success';
+                } else {
+                    congratsMessage.style.opacity = '0';
+                    congratsMessage.style.height = '0';
+                    progressBar.className = 'progress-bar bg-primary';
+                }
+            }
+
+            function showSavedIndicator() {
+                const indicator = document.getElementById('savedIndicator');
+                indicator.style.opacity = '1';
+                setTimeout(() => {
+                    indicator.style.opacity = '0';
+                }, 2000);
+            }
+
+            function renderTasks() {
+                taskList.innerHTML = '';
+                let hasVisibleTasks = false;
+
+                tasks.forEach((task, index) => {
+                    // Filter Logic
+                    const statusMatch = currentStatusFilter === 'all' ||
+                        (currentStatusFilter === 'active' && !task.completed) ||
+                        (currentStatusFilter === 'completed' && task.completed);
+                    const categoryMatch = currentCategoryFilter === 'all' || task.category === currentCategoryFilter;
+
+                    if (statusMatch && categoryMatch) {
+                        hasVisibleTasks = true;
+                        const li = document.createElement('li');
+                        li.className = `list-group-item ${task.completed ? 'completed' : ''}`;
+                        const categoryBadge = getCategoryBadge(task.category);
+                        li.innerHTML = `
+                        <input class="form-check-input custom-checkbox me-2" type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${index})">
+                        <span class="task-text" onclick="toggleTask(${index})">
+                            ${escapeHtml(task.text)}
+                            ${categoryBadge}
+                        </span>
+                        <button class="btn btn-outline-danger btn-sm btn-delete rounded-circle" onclick="deleteTask(${index})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    `;
+                        taskList.appendChild(li);
+                    }
+                });
+
+                if (tasks.length === 0) {
+                    emptyState.style.display = 'block';
+                    emptyState.innerHTML = '<i class="bi bi-inbox fs-1 d-block mb-2"></i>No tasks yet. Add one above!';
+                } else if (!hasVisibleTasks) {
+                    emptyState.style.display = 'block';
+                    emptyState.innerHTML = '<i class="bi bi-filter fs-1 d-block mb-2"></i>No tasks match your filters.';
+                } else {
+                    emptyState.style.display = 'none';
+                }
+            }
+
+            // Filter Event Listeners
+            statusFilters.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    currentStatusFilter = e.target.value;
+                    renderTasks();
+                });
+            });
+
+            filterCategory.addEventListener('change', (e) => {
+                currentCategoryFilter = e.target.value;
+                renderTasks();
+            });
+
+            function getCategoryBadge(category) {
+                let colorClass = 'text-bg-secondary';
+                if (category === 'Work') colorClass = 'text-bg-primary';
+                else if (category === 'Personal') colorClass = 'text-bg-success';
+                else if (category === 'Groceries') colorClass = 'text-bg-warning';
+
+                // If no category (legacy tasks), return empty string or default
+                if (!category) return '';
+
+                return `<span class="badge ${colorClass} ms-2 rounded-pill">${category}</span>`;
+            }
+            window.addTask = function () {
+                const text = taskInput.value.trim();
+                const category = categorySelect.value;
+                if (text) {
+                    tasks.push({ text: text, completed: false, category: category });
+                    taskInput.value = '';
+                    saveTasks();
+                    taskInput.focus();
+                }
+            };
+
+            window.toggleTask = function (index) {
+                tasks[index].completed = !tasks[index].completed;
+                saveTasks();
+            };
+
+            window.deleteTask = function (index) {
+                tasks.splice(index, 1);
+                saveTasks();
+            };
+
+            // Event Listeners
+            addTaskBtn.addEventListener('click', addTask);
+
+            taskInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+
+            // Helper to prevent XSS
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Initial render
+            renderTasks();
+            updateProgress();
+        });
+    </script>
+</body>
+
+</html>
